@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel M5Stick Bruce</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+:root {
+  --bg-dark: #07111f;
+  --bg-card: rgba(10, 20, 38, 0.62);
+  --bg-card-strong: rgba(12, 24, 46, 0.78);
+  --line: rgba(122, 227, 255, 0.18);
+  --cyan: #00eaff;
+  --blue: #4da3ff;
+  --violet: #7a5cff;
+  --pink: #ff4fd8;
+  --text: #f4fbff;
+  --muted: #b6cde0;
+  --success: #35ffb6;
+  --danger: #ff6b7a;
+  --shadow: 0 0 30px rgba(0, 234, 255, 0.10);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(0,234,255,0.10), transparent 28%),
+    radial-gradient(circle at top right, rgba(122,92,255,0.12), transparent 30%),
+    radial-gradient(circle at bottom center, rgba(255,79,216,0.08), transparent 25%),
+    url('background.jpg') no-repeat center center/cover;
+  color: var(--text);
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Overlay mais leve para deixar a imagem mais visível */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(2, 8, 18, 0.58),
+      rgba(5, 12, 24, 0.48),
+      rgba(6, 15, 30, 0.62)
+    );
+  backdrop-filter: blur(4px);
+  z-index: 0;
+}
+
+/* Efeito tecnológico sutil */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0, 234, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 234, 255, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(to bottom, rgba(255,255,255,0.18), rgba(255,255,255,0.04));
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Container */
+.container {
+  position: relative;
+  z-index: 2;
+  width: min(1180px, calc(100% - 28px));
+  margin: 0 auto;
+  padding: 28px 0 32px;
+}
+
+/* Título */
+.hero {
+  text-align: center;
+  margin-bottom: 22px;
+  padding: 26px 20px;
+  border-radius: 22px;
+  background:
+    linear-gradient(135deg, rgba(10, 22, 40, 0.72), rgba(10, 16, 32, 0.52));
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow:
+    0 0 35px rgba(0, 234, 255, 0.10),
+    inset 0 0 20px rgba(255,255,255,0.02);
+  backdrop-filter: blur(14px);
+  overflow: hidden;
+  position: relative;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 22px;
+  padding: 1px;
+  background: linear-gradient(90deg, rgba(0,234,255,0.45), rgba(122,92,255,0.45), rgba(255,79,216,0.30));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  pointer-events: none;
+}
+
+.hero h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--cyan);
+  text-shadow:
+    0 0 12px rgba(0, 234, 255, 0.75),
+    0 0 28px rgba(0, 234, 255, 0.25);
+  margin-bottom: 8px;
+}
+
+.hero p {
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 650px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.status {
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  color: #e9faff;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: inset 0 0 12px rgba(255,255,255,0.02);
+}
+
+/* Cards */
+.card {
+  background:
+    linear-gradient(180deg, rgba(16, 30, 54, 0.64), rgba(9, 18, 34, 0.72));
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 16px;
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow:
+    0 14px 35px rgba(0,0,0,0.22),
+    0 0 25px rgba(0, 234, 255, 0.07);
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, rgba(0,234,255,0.05), transparent 35%, rgba(122,92,255,0.05));
+  pointer-events: none;
+}
+
+.card h3 {
+  font-size: 18px;
+  margin-bottom: 14px;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Inputs */
+input, select, textarea {
+  width: 100%;
+  padding: 12px 14px;
+  margin-top: 6px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.09);
+  outline: none;
+  background:
+    linear-gradient(180deg, rgba(5, 12, 24, 0.72), rgba(9, 16, 30, 0.82));
+  color: var(--text);
+  transition: 0.25s ease;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.015);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: rgba(201, 224, 240, 0.62);
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: rgba(0,234,255,0.55);
+  box-shadow:
+    0 0 0 4px rgba(0,234,255,0.09),
+    0 0 18px rgba(0,234,255,0.12);
+  transform: translateY(-1px);
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+/* Botões */
+button {
+  padding: 11px 16px;
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 12px;
+  cursor: pointer;
+  margin: 5px;
+  background:
+    linear-gradient(135deg, rgba(0,234,255,0.88), rgba(77,163,255,0.92), rgba(122,92,255,0.92));
+  color: #ffffff;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  transition: 0.25s ease;
+  box-shadow:
+    0 8px 18px rgba(0, 234, 255, 0.14),
+    inset 0 0 12px rgba(255,255,255,0.08);
+}
+
+button:hover {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow:
+    0 12px 24px rgba(0, 234, 255, 0.18),
+    0 0 18px rgba(122,92,255,0.20);
+}
+
+button:active {
+  transform: translateY(0) scale(0.99);
+}
+
+/* Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px,1fr));
+  gap: 12px;
+}
+
+.grid button {
+  width: 100%;
+  min-height: 52px;
+}
+
+/* Resposta */
+#response {
+  white-space: pre-wrap;
+  font-size: 13px;
+  line-height: 1.6;
+  background:
+    linear-gradient(180deg, rgba(2, 8, 20, 0.82), rgba(7, 14, 28, 0.88));
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.07);
+  color: #dff7ff;
+  min-height: 120px;
+  box-shadow: inset 0 0 18px rgba(0, 234, 255, 0.04);
+}
+
+/* Como usar */
+.card p {
+  color: var(--muted);
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+/* Rodapé */
+footer {
+  text-align: center;
+  margin-top: 22px;
+  padding: 18px 12px;
+  border-radius: 16px;
+  background: rgba(8, 16, 28, 0.45);
+  border: 1px solid rgba(255,255,255,0.06);
+  backdrop-filter: blur(10px);
+}
+
+footer a {
+  color: var(--cyan);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 15px;
+  transition: 0.25s ease;
+}
+
+footer a:hover {
+  color: #ffffff;
+  text-shadow: 0 0 12px rgba(0, 234, 255, 0.6);
+}
+
+/* Melhor usabilidade em telas menores */
+@media (max-width: 768px) {
+  .container {
+    width: min(100% - 18px, 1000px);
+    padding: 18px 0 24px;
+  }
+
+  .hero {
+    padding: 20px 14px;
+  }
+
+  .card {
+    padding: 15px;
+    border-radius: 16px;
+  }
+
+  .hero h1 {
+    font-size: 26px;
+  }
+
+  .hero p,
+  .card p,
+  .status,
+  input, select, textarea, button {
+    font-size: 14px;
+  }
+
+  button {
+    width: calc(100% - 10px);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="hero">
+  <h1>⚡ Painel M5Stick Bruce</h1>
+  <p>Controle completo do dispositivo via Web</p>
+  <div class="status" id="status">🔴 Desconectado</div>
+</div>
+
+<div class="card">
+  <h3>🔧 Configuração da Conexão</h3>
+
+  <input id="ip" placeholder="IP (ex: 192.168.4.1)">
+  <input id="porta" placeholder="Porta (ex: 80)">
+  <input id="rota" placeholder="Rota (ex: /status)">
+  
+  <select id="metodo">
+    <option>GET</option>
+    <option>POST</option>
+    <option>PUT</option>
+    <option>DELETE</option>
+  </select>
+
+  <textarea id="body" placeholder='Body JSON (opcional)'></textarea>
+
+  <button onclick="testar()">Testar Conexão</button>
+  <button onclick="enviar()">Enviar Requisição</button>
+  <button onclick="limpar()">Limpar</button>
+</div>
+
+<div class="card">
+  <h3>⚡ Funções Rápidas</h3>
+  <div class="grid">
+    <button onclick="setRota('/wifi/scan')">📡 Wi-Fi Scan</button>
+    <button onclick="setRota('/wifi/status')">📶 Status Wi-Fi</button>
+    <button onclick="setRota('/ble/scan')">📲 Bluetooth Scan</button>
+    <button onclick="setRota('/system/info')">🧠 Info Sistema</button>
+    <button onclick="setRota('/status')">📊 Status Geral</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3>📡 Resposta do Dispositivo</h3>
+  <div id="response">Aguardando...</div>
+</div>
+
+<div class="card">
+  <h3>📘 Como usar</h3>
+  <p>
+    1. Informe o IP do M5Stick<br>
+    2. Clique em testar<br>
+    3. Escolha uma função ou rota<br>
+    4. Clique em enviar<br>
+  </p>
+</div>
+
+<footer>
+  <a href="https://wa.me/5586999482285" target="_blank">
+    Savio Luz
+  </a>
+</footer>
+
+</div>
+
+<script>
+
+function montarURL(){
+  const ip = document.getElementById("ip").value;
+  const porta = document.getElementById("porta").value;
+  const rota = document.getElementById("rota").value;
+  return `http://${ip}:${porta}${rota}`;
+}
+
+async function testar(){
+  try {
+    const res = await fetch(montarURL());
+    document.getElementById("status").innerText = "🟢 Conectado";
+  } catch {
+    document.getElementById("status").innerText = "🔴 Falha";
+  }
+}
+
+async function enviar(){
+  const metodo = document.getElementById("metodo").value;
+  const body = document.getElementById("body").value;
+
+  const start = performance.now();
+
+  try {
+    const res = await fetch(montarURL(), {
+      method: metodo,
+      headers: { "Content-Type": "application/json" },
+      body: metodo !== "GET" ? body : undefined
+    });
+
+    const text = await res.text();
+    const end = performance.now();
+
+    document.getElementById("response").innerText =
+      `Status: ${res.status}\nTempo: ${(end-start).toFixed(2)}ms\n\n${text}`;
+
+  } catch (err){
+    document.getElementById("response").innerText = "Erro: " + err;
+  }
+}
+
+function limpar(){
+  document.getElementById("response").innerText = "";
+}
+
+function setRota(r){
+  document.getElementById("rota").value = r;
+}
+
+</script>
+
+</body>
+</html>
